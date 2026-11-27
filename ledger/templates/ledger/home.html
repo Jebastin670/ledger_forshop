@@ -1,0 +1,95 @@
+{% extends "ledger/base.html" %}
+{% block title %}Home - Shop Ledger{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Today <span class="muted">{{ today|date:"D, d M Y" }}</span></h1>
+
+<section class="actions">
+  <a class="btn btn-primary" href="{% url 'new_bill' %}">+ New bill</a>
+  <a class="btn btn-success" href="{% url 'new_payment' %}">+ Receive payment</a>
+  <a class="btn" href="{% url 'expenses' %}">+ Expense</a>
+  <a class="btn" href="{% url 'customers' %}">Find customer</a>
+  <a class="btn" href="{% url 'bills' %}">Search bills</a>
+  <a class="btn" href="{% url 'export' %}">Export</a>
+</section>
+
+{% if over_limit_count %}
+<div class="alert alert-warning">
+  {{ over_limit_count }} customer{{ over_limit_count|pluralize }} over the credit limit. See "Who owes the most" below.
+</div>
+{% endif %}
+
+<section class="stats">
+  <div class="stat stat-cash">
+    <span class="stat-label">Cash sales today</span>
+    <span class="stat-value">₹{{ cash_today|floatformat:"-2g" }}</span>
+  </div>
+  <div class="stat stat-credit">
+    <span class="stat-label">Credit given today</span>
+    <span class="stat-value">₹{{ credit_today|floatformat:"-2g" }}</span>
+  </div>
+  <div class="stat stat-received">
+    <span class="stat-label">Payments received today</span>
+    <span class="stat-value">₹{{ received_today|floatformat:"-2g" }}</span>
+  </div>
+  <div class="stat stat-due">
+    <span class="stat-label">Total outstanding</span>
+    <span class="stat-value">₹{{ total_outstanding|floatformat:"-2g" }}</span>
+  </div>
+</section>
+
+<section class="card month-card">
+  <h2>This month</h2>
+  <div class="month-grid">
+    <div><span class="stat-label">Sales (cash + credit)</span><strong>₹{{ sales_month|floatformat:"-2g" }}</strong></div>
+    <div><span class="stat-label">Expenses</span><strong class="amount-due">₹{{ expenses_month|floatformat:"-2g" }}</strong></div>
+    <div><span class="stat-label">Sales minus expenses</span><strong>₹{{ net_month|floatformat:"-2g" }}</strong></div>
+  </div>
+  <p class="muted small">Cost of the goods you buy is not tracked, so this is not exact profit.</p>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Who owes the most</h2>
+    {% if top_dues %}
+    <ul class="list">
+      {% for customer, balance in top_dues %}
+      <li>
+        <a href="{% url 'customer_statement' customer.pk %}">
+          {{ customer.name }}
+          {% if customer.is_walkin_book %}<span class="tag">walk-in book</span>{% endif %}
+          {% if customer.credit_limit > 0 and balance > customer.credit_limit %}<span class="tag tag-over">over limit</span>{% endif %}
+        </a>
+        <strong class="amount-due">₹{{ balance|floatformat:"-2g" }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No pending dues.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Recent bills</h2>
+    {% if recent_bills %}
+    <ul class="list">
+      {% for b in recent_bills %}
+      <li>
+        <span>
+          {{ b.customer.name }}{% if b.buyer_name %} ({{ b.buyer_name }}){% endif %}
+          <small class="muted">{{ b.date|date:"d M, H:i" }}</small>
+        </span>
+        <span>
+          <span class="tag tag-{{ b.payment_type }}">{{ b.get_payment_type_display }}</span>
+          <strong>₹{{ b.amount|floatformat:"-2g" }}</strong>
+          {% if b.image %}<a href="{{ b.image.url }}" target="_blank" title="View bill photo">📷</a>{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No bills yet. Add your first one.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

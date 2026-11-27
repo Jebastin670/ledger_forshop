@@ -1,0 +1,44 @@
+{% extends "ledger/base.html" %}
+{% block title %}Home - Shop Ledger{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Today <span class="muted">{{ today|date:"D, d M Y" }}</span></h1>
+
+<section class="actions big-actions">
+  <a class="btn btn-primary btn-big" href="{% url 'new_bill' %}">+ New bill</a>
+  <a class="btn btn-success btn-big" href="{% url 'new_payment' %}">+ Receive payment</a>
+  <a class="btn btn-big" href="{% url 'customers' %}">Find customer</a>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Bills you entered today</h2>
+    {% if my_bills %}
+    <ul class="list">
+      {% for b in my_bills %}
+      <li>
+        <span>{{ b.customer.name }}{% if b.buyer_name %} ({{ b.buyer_name }}){% endif %}
+          <small class="muted">{{ b.date|date:"H:i" }}</small></span>
+        <span><span class="tag tag-{{ b.payment_type }}">{{ b.get_payment_type_display }}</span>
+          <strong>₹{{ b.amount|floatformat:"-2g" }}</strong></span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Nothing yet.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Payments you entered today</h2>
+    {% if my_payments %}
+    <ul class="list">
+      {% for p in my_payments %}
+      <li>
+        <span>{{ p.customer.name }} <small class="muted">{{ p.date|date:"H:i" }}</small></span>
+        <strong>₹{{ p.amount|floatformat:"-2g" }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Nothing yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

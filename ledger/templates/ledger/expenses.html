@@ -1,0 +1,59 @@
+{% extends "ledger/base.html" %}
+{% block title %}Expenses - Shop Ledger{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Expenses <span class="muted">{{ today|date:"F Y" }}</span></h1>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Add expense</h2>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% for e in field.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-block">Save expense</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>This month: ₹{{ month_total|floatformat:"-2g" }}</h2>
+    {% if by_category %}
+    <ul class="list">
+      {% for row in by_category %}
+      <li><span>{{ row.label }}</span><strong>₹{{ row.total|floatformat:"-2g" }}</strong></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No expenses this month yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card section-gap">
+  <h2>Recent expenses</h2>
+  {% if recent %}
+  <ul class="list">
+    {% for e in recent %}
+    <li>
+      <span>
+        {{ e.get_category_display }}
+        <small class="muted">{{ e.date|date:"d M" }}{% if e.note %} · {{ e.note }}{% endif %}</small>
+      </span>
+      <span>
+        <strong>₹{{ e.amount|floatformat:"-2g" }}</strong>
+        <a href="{% url 'admin:ledger_expense_change' e.pk %}" class="small">edit</a>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nothing recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

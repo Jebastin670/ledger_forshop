@@ -1,0 +1,23 @@
+{% extends "ledger/base.html" %}
+{% block title %}Export - Shop Ledger{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Export for accountant</h1>
+
+<form method="get" class="card form">
+  <p class="muted">Choose a period (used for bills, payments and expenses), then download. Files are CSV and open directly in Excel.</p>
+  <div class="filter-grid">
+    <div class="field">{{ form.date_from.label_tag }}{{ form.date_from }}</div>
+    <div class="field">{{ form.date_to.label_tag }}{{ form.date_to }}</div>
+  </div>
+  {{ form.non_field_errors }}
+
+  <div class="actions">
+    <button class="btn btn-primary" formaction="{% url 'export_bills' %}">Bills</button>
+    <button class="btn btn-primary" formaction="{% url 'export_payments' %}">Payments</button>
+    <button class="btn btn-primary" formaction="{% url 'export_expenses' %}">Expenses</button>
+    <button class="btn" formaction="{% url 'export_customers' %}">Customer balances (today)</button>
+  </div>
+  <p class="muted small">Customer balances ignore the period and show what each customer owes right now. For more filters on bills (customer, paid status), use the Bills page and its Download CSV button.</p>
+</form>
+{% endblock %}

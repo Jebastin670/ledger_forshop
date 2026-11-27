@@ -1,0 +1,78 @@
+{% extends "ledger/base.html" %}
+{% block title %}Statement - {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="no-print">
+  <h1 class="page-title">Statement <span class="muted">{{ customer.name }}</span></h1>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+    <a class="btn btn-success" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Share on WhatsApp</a>
+    <a class="btn" href="{% url 'new_bill' %}?customer={{ customer.pk }}">+ Bill</a>
+    <a class="btn" href="{% url 'new_payment' %}?customer={{ customer.pk }}">+ Payment</a>
+  </div>
+
+  <form method="get" class="card form period-form">
+    {{ form.non_field_errors }}
+    <div class="field">{{ form.date_from.label_tag }}{{ form.date_from }}</div>
+    <div class="field">{{ form.date_to.label_tag }}{{ form.date_to }}</div>
+    <button type="submit" class="btn">Show period</button>
+    <a class="btn" href="{% url 'customer_statement' customer.pk %}">Whole history</a>
+  </form>
+</div>
+
+<section class="card statement">
+  <header class="statement-header">
+    <div>
+      <h2 class="shop-name">{{ shop_name }}</h2>
+      {% if shop_phone %}<div class="muted">{{ shop_phone }}</div>{% endif %}
+    </div>
+    <div class="statement-meta">
+      <strong>Statement of account</strong>
+      <div class="muted">Date: {{ today|date:"d M Y" }}</div>
+      {% if date_from or date_to %}
+      <div class="muted">Period: {% if date_from %}{{ date_from|date:"d M Y" }}{% else %}start{% endif %} to {% if date_to %}{{ date_to|date:"d M Y" }}{% else %}today{% endif %}</div>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="statement-customer">
+    <strong>{{ customer.name }}</strong>
+    {% if customer.phone %}<div>{{ customer.phone }}</div>{% endif %}
+    {% if customer.address %}<div>{{ customer.address }}</div>{% endif %}
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Date</th><th>Details</th><th class="num">Bill (₹)</th><th class="num">Paid (₹)</th><th class="num">Balance (₹)</th></tr>
+      </thead>
+      <tbody>
+        {% if show_opening %}
+        <tr class="row-note"><td></td><td>Balance brought forward</td><td></td><td></td><td class="num">{{ opening|floatformat:"-2g" }}</td></tr>
+        {% endif %}
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.date|date:"d M Y" }}</td>
+          <td>{{ r.desc }}{% if r.bill and r.bill.note %}<small class="muted">{{ r.bill.note }}</small>{% endif %}</td>
+          <td class="num">{% if r.debit %}{{ r.debit|floatformat:"-2g" }}{% endif %}</td>
+          <td class="num">{% if r.credit %}{{ r.credit|floatformat:"-2g" }}{% endif %}</td>
+          <td class="num">{{ r.balance|floatformat:"-2g" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">No credit bills or payments in this period.</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="2">Total</td><td class="num">{{ total_billed|floatformat:"-2g" }}</td><td class="num">{{ total_paid|floatformat:"-2g" }}</td><td></td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="statement-due">
+    <span>Balance due</span>
+    <strong class="{% if closing > 0 %}amount-due{% endif %}">₹{{ closing|floatformat:"-2g" }}</strong>
+  </div>
+  <p class="muted small">Only credit bills and payments appear here. Cash sales are paid at the counter.</p>
+</section>
+{% endblock %}

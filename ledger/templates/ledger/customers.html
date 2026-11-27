@@ -1,0 +1,21 @@
+{% extends "ledger/base.html" %}
+{% load static %}
+{% block title %}Customers - Shop Ledger{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Find customer</h1>
+
+<div class="card">
+  <input id="customer-search" class="search-input" type="search" autocomplete="off"
+         placeholder="Type 2 letters of name or phone number"
+         data-url="{% url 'customer_search' %}" autofocus>
+  <p id="search-hint" class="muted small">Type at least 2 characters.</p>
+  <ul id="customer-results" class="list"></ul>
+</div>
+
+<a class="btn" href="{% url 'admin:ledger_customer_add' %}">+ New customer</a>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'ledger/js/customer_search.js' %}"></script>
+{% endblock %}

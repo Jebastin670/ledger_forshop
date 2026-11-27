@@ -1,0 +1,51 @@
+{% extends "ledger/base.html" %}
+{% load static %}
+{% block title %}Receive payment - Shop Ledger{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Receive payment</h1>
+
+<form id="entry-form" class="card form entry-form" data-kind="payment"
+      data-post-url="{% url 'api_payments' %}"
+      data-customers-url="{% url 'api_customers' %}"
+      data-msg-saved="Saved"
+      data-msg-queued="Saved on this phone. It will upload when the connection is back."
+      data-msg-balance="Balance now"
+      data-msg-pick="Choose the customer who paid."
+      data-msg-amount="Enter the amount."
+      data-msg-over="over limit">
+
+  <div id="result-msg" class="alert" hidden></div>
+
+  <div class="field">
+    <label for="customer-input">Customer</label>
+    <input id="customer-input" type="search" autocomplete="off" placeholder="Type 2 letters of name or phone">
+    <ul id="customer-results" class="list pick-list"></ul>
+    <div id="customer-chip" class="chip" hidden></div>
+  </div>
+
+  <div class="field">
+    <label for="amount">Amount received (₹)</label>
+    <input id="amount" type="number" inputmode="decimal" step="0.01" min="0" class="amount-input" placeholder="0">
+  </div>
+
+  <div class="field">
+    <div class="toggle toggle-3">
+      <label class="toggle-opt"><input type="radio" name="mode" value="cash" checked><span>Cash</span></label>
+      <label class="toggle-opt"><input type="radio" name="mode" value="upi"><span>UPI</span></label>
+      <label class="toggle-opt"><input type="radio" name="mode" value="bank"><span>Bank</span></label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="note">Note</label>
+    <input id="note" type="text" placeholder="Optional">
+  </div>
+
+  <button id="save-btn" type="submit" class="btn btn-success btn-block btn-big">Save payment</button>
+</form>
+
+{% include "ledger/_queue.html" %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'ledger/js/counter.js' %}"></script>{% endblock %}

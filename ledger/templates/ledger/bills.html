@@ -1,0 +1,70 @@
+{% extends "ledger/base.html" %}
+{% block title %}Bills - Shop Ledger{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Bills</h1>
+
+<form method="get" class="card">
+  {{ form.non_field_errors }}
+  <div class="filter-grid form">
+    {% for field in form %}
+    <div class="field">
+      {{ field.label_tag }}
+      {{ field }}
+      {% for e in field.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary">Apply filters</button>
+    <a class="btn" href="{% url 'bills' %}">Clear</a>
+    <a class="btn" href="{% url 'export_bills' %}?{{ querystring }}">Download CSV</a>
+  </div>
+</form>
+
+<section class="stats stats-3 section-gap">
+  <div class="stat"><span class="stat-label">Bills found</span><span class="stat-value">{{ summary.count }}</span></div>
+  <div class="stat"><span class="stat-label">Total amount</span><span class="stat-value">₹{{ summary.total|floatformat:"-2g" }}</span></div>
+  <div class="stat stat-due"><span class="stat-label">Still unpaid</span><span class="stat-value">₹{{ summary.due|floatformat:"-2g" }}</span></div>
+</section>
+
+<section class="card">
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Bill</th><th>Date</th><th>Customer</th><th>Type</th>
+          <th class="num">Amount</th><th class="num">Paid</th><th class="num">Due</th>
+          <th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>#{{ r.bill.pk }}</td>
+          <td>{{ r.bill.date|date:"d M Y" }}</td>
+          <td>
+            <a href="{% url 'customer_statement' r.bill.customer.pk %}">{{ r.bill.customer.name }}</a>
+            {% if r.bill.buyer_name %}<small class="muted">{{ r.bill.buyer_name }}</small>{% endif %}
+          </td>
+          <td><span class="tag tag-{{ r.bill.payment_type }}">{{ r.bill.get_payment_type_display }}</span></td>
+          <td class="num">₹{{ r.bill.amount|floatformat:"-2g" }}</td>
+          <td class="num">₹{{ r.paid|floatformat:"-2g" }}</td>
+          <td class="num">{% if r.due > 0 %}<strong class="amount-due">₹{{ r.due|floatformat:"-2g" }}</strong>{% else %}-{% endif %}</td>
+          <td><span class="tag tag-{{ r.status }}">{{ r.status|capfirst }}</span></td>
+          <td>{% if r.bill.image %}<a href="{{ r.bill.image.url }}" target="_blank" title="View bill photo">📷</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if truncated %}
+  <p class="muted small">Showing the newest 300 bills. Narrow the filters, or download the CSV to get all of them.</p>
+  {% endif %}
+  {% else %}
+  <p class="empty">No bills match these filters.</p>
+  {% endif %}
+</section>
+<p class="muted small">Paid / unpaid: a customer's payments are counted against their oldest credit bills first. Cash bills are always paid.</p>
+{% endblock %}
